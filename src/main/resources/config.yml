@@ -1,0 +1,56 @@
+# Configuration du plugin Mario Kart
+# ======================================
+
+# Paramètres généraux
+general:
+  # Nombre maximum de joueurs par course
+  max_players_per_race: 12
+  # Temps d'attente avant le début d'une course (en secondes)
+  countdown_duration: 10
+  # Temps maximum d'une course (en secondes)
+  max_race_duration: 600
+  # Distance de détection des checkpoints
+  checkpoint_detection_range: 3.0
+
+# Paramètres des karts
+karts:
+  # Vitesse de base des karts
+  base_speed: 0.4
+  # Multiplicateur de vitesse maximum
+  max_speed_multiplier: 2.0
+  # Vitesse de décélération
+  deceleration_rate: 0.02
+  # Vitesse d'accélération
+  acceleration_rate: 0.05
+
+# Paramètres des power-ups
+power_ups:
+  # Probabilité d'apparition des power-ups (0.0 à 1.0)
+  spawn_chance: 0.3
+  # Temps de respawn des power-ups (en secondes)
+  respawn_time: 30
+  # Distance de collecte des power-ups
+  collection_range: 2.0
+
+# Paramètres des courses
+races:
+  # Points pour la 1ère place
+  points_first: 15
+  # Points pour la 2ème place
+  points_second: 12
+  # Points pour la 3ème place
+  points_third: 10
+  # Points pour les autres places
+  points_other: 5
+  # Bonus de points pour terminer la course
+  finish_bonus: 3
+
+# Messages
+messages:
+  prefix: "&b[&6Mario Kart&b] &r"
+  race_start: "&a🏁 La course commence dans {countdown} secondes !"
+  race_finish: "&e🏆 Course terminée ! {player} arrive en {position}ème place !"
+  power_up_collected: "&a⚡ Vous avez collecté : {powerup} !"
+  checkpoint_reached: "&e✓ Checkpoint {number}/{total} atteint !"
+  race_joined: "&a✅ Vous avez rejoint la course !"
+  race_left: "&c❌ Vous avez quitté la course."

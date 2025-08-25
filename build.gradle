@@ -1,0 +1,66 @@
+plugins {
+    id 'java'
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
+}
+
+group = 'fr.nistro'
+version = '1.0.0'
+description = 'Plugin Mario Kart pour Minecraft'
+
+repositories {
+    mavenCentral()
+    maven { url 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/' }
+    maven { url 'https://oss.sonatype.org/content/groups/public/' }
+}
+
+dependencies {
+    compileOnly 'org.spigotmc:spigot-api:1.21.4-R0.1-SNAPSHOT'
+    implementation 'mysql:mysql-connector-java:8.0.33'
+    implementation 'com.zaxxer:HikariCP:5.0.1'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    inputs.property 'version', version
+    filteringCharset 'UTF-8'
+    filesMatching('plugin.yml') {
+        expand version: version
+    }
+}
+
+shadowJar {
+    archiveClassifier.set('')
+    archiveBaseName.set(project.name)
+    archiveVersion.set(project.version.toString())
+    
+    // Inclure toutes les dépendances dans le JAR final
+    configurations = [project.configurations.runtimeClasspath]
+}
+
+task deployPlugin(type: Copy, dependsOn: shadowJar) {
+    from shadowJar
+    into 'C:/Users/mm/Dev/Minecraft/EdoCraft/servers/test_plugins/plugins'
+    rename { String fileName ->
+        fileName.replace(fileName, "${project.name}-${project.version}.jar")
+    }
+    doLast {
+        println "Plugin Mario Kart déployé avec succès dans le dossier du serveur !"
+    }
+}
+
+task buildAndDeploy(dependsOn: deployPlugin) {
+    doLast {
+        println "Compilation et déploiement terminés !"
+        println "Plugin Mario Kart prêt à être utilisé sur le serveur."
+    }
+}
+
+defaultTasks 'buildAndDeploy'

@@ -1,0 +1,25 @@
+name: MarioKart
+version: ${version}
+main: fr.nistro.mariokart.MarioKartPlugin
+api-version: '1.21'
+authors: [Nistro]
+description: Plugin Mario Kart pour Minecraft - Système de création de pistes
+
+commands:
+  track:
+    description: Créer et gérer les pistes de course
+    usage: /track <create|save|cancel|list|info|delete|status>
+    permission: mariokart.track.use
+
+permissions:
+  mariokart.track.use:
+    description: Permet de créer et gérer les pistes
+    default: op
+  
+  mariokart.track.create:
+    description: Permet de créer des pistes
+    default: op
+  
+  mariokart.admin:
+    description: Permet d'utiliser toutes les commandes admin
+    default: op
