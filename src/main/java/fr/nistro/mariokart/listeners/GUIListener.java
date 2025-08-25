@@ -24,6 +24,7 @@ public class GUIListener implements Listener {
         if (inventoryTitle.equals("§8Gestion des Pistes") || 
             inventoryTitle.equals("§6🏁 Mario Kart - Pistes") ||
             inventoryTitle.startsWith("§6🏁 ") || 
+            inventoryTitle.startsWith("§8Infos:") ||
             inventoryTitle.startsWith("§8Édition:") ||
             inventoryTitle.startsWith("§8Tours:") ||
             inventoryTitle.startsWith("§8Temps Limite:")) {
@@ -39,6 +40,10 @@ public class GUIListener implements Listener {
                 handlePlayerTrackListClick(player, clickedItem, event.isRightClick());
             } else if (inventoryTitle.startsWith("§6🏁 ")) {
                 handleTrackInfoClick(player, clickedItem);
+            } else if (inventoryTitle.startsWith("§8Infos:")) {
+                handleTrackInfoClick(player, clickedItem);
+            } else if (inventoryTitle.startsWith("§6🏁 ") && !inventoryTitle.equals("§6🏁 Mario Kart - Pistes")) {
+                handlePlayerTrackInfoClick(player, clickedItem);
             } else if (inventoryTitle.startsWith("§8Édition:")) {
                 handleTrackEditClick(player, clickedItem);
             }
@@ -69,21 +74,8 @@ public class GUIListener implements Listener {
             player.closeInventory();
             return;
         }
-        if (displayName.equals("§a🔄 Rafraîchir")) {
-            fr.nistro.mariokart.gui.TrackPlayerGUI playerGUI = new fr.nistro.mariokart.gui.TrackPlayerGUI(plugin);
-            playerGUI.openTrackList(player);
-            return;
-        }
-        if (displayName.startsWith("§6🏁 ")) {
-            String trackName = displayName.substring(4);
-            if (isRightClick) {
-                fr.nistro.mariokart.gui.TrackPlayerGUI playerGUI = new fr.nistro.mariokart.gui.TrackPlayerGUI(plugin);
-                playerGUI.handleTeleport(player, trackName);
-            } else {
-                fr.nistro.mariokart.gui.TrackPlayerGUI playerGUI = new fr.nistro.mariokart.gui.TrackPlayerGUI(plugin);
-                playerGUI.handleClick(player, 0, clickedItem);
-            }
-        }
+
+        // Les pistes ne sont plus cliquables, juste informatives
     }
     private void handleTrackInfoClick(Player player, ItemStack clickedItem) {
         String displayName = clickedItem.getItemMeta().getDisplayName();
@@ -91,22 +83,22 @@ public class GUIListener implements Listener {
             player.closeInventory();
             return;
         }
-                if (displayName.equals("§e⬅️ Retour")) {
+                if (displayName.equals("§eRetour")) {
             trackManagementGUI.openTrackList(player);
             return;
         }
-        if (displayName.equals("§b🚀 Se Téléporter")) {
+        if (displayName.equals("§bSe Téléporter")) {
             String inventoryTitle = player.getOpenInventory().getTitle();
-            if (inventoryTitle.startsWith("§6🏁 ")) {
-                String trackName = inventoryTitle.substring(4).trim();
+            if (inventoryTitle.startsWith("§8Infos: ")) {
+                String trackName = inventoryTitle.substring(8).trim();
                 trackManagementGUI.handleTeleport(player, trackName);
             }
             return;
         }
         if (displayName.equals("§6Modifier les Paramètres")) {
             String inventoryTitle = player.getOpenInventory().getTitle();
-            if (inventoryTitle.startsWith("§6🏁 ")) {
-                String trackName = inventoryTitle.substring(4).trim();
+            if (inventoryTitle.startsWith("§8Infos: ")) {
+                String trackName = inventoryTitle.substring(8).trim();
                 Track track = trackManagementGUI.findTrackByName(trackName);
                 if (track != null) {
                     trackManagementGUI.openTrackEditGUI(player, track);
@@ -129,6 +121,24 @@ public class GUIListener implements Listener {
                     trackManagementGUI.handleEditClick(player, 0, clickedItem, track);
                 }
             }
+        }
+    }
+    
+    private void handlePlayerTrackInfoClick(Player player, ItemStack clickedItem) {
+        String displayName = clickedItem.getItemMeta().getDisplayName();
+        if (displayName.equals("§e⬅️ Retour")) {
+            fr.nistro.mariokart.gui.TrackPlayerGUI playerGUI = new fr.nistro.mariokart.gui.TrackPlayerGUI(plugin);
+            playerGUI.openTrackList(player);
+            return;
+        }
+        if (displayName.equals("§b🚀 Se Téléporter")) {
+            String inventoryTitle = player.getOpenInventory().getTitle();
+            if (inventoryTitle.startsWith("§6🏁 ")) {
+                String trackName = inventoryTitle.substring(4).trim();
+                fr.nistro.mariokart.gui.TrackPlayerGUI playerGUI = new fr.nistro.mariokart.gui.TrackPlayerGUI(plugin);
+                playerGUI.handleTeleport(player, trackName);
+            }
+            return;
         }
     }
 }

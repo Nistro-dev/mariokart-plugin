@@ -160,18 +160,12 @@ public class TrackManagementGUI {
             return;
         }
         if (displayName.equals("§bSe Téléporter")) {
-            player.closeInventory();
-            MessageUtils.sendInfo(player, "§7Téléportation en cours...");
+            // La téléportation est gérée par le listener qui a accès au titre de l'inventaire
             return;
         }
         if (displayName.equals("§6Modifier les Paramètres")) {
-            String trackName = displayName.substring(2); 
-            Track track = findTrackByName(trackName);
-            if (track != null) {
-                openTrackEditGUI(player, track);
-            } else {
-                MessageUtils.sendError(player, "❌ Piste non trouvée !");
-            }
+            // Le nom de la piste doit être extrait depuis le titre de l'inventaire
+            // Cette méthode est appelée depuis le listener qui a déjà extrait le nom
             return;
         }
         if (displayName.startsWith("§e") && !displayName.equals("§eRetour")) {
@@ -251,7 +245,11 @@ public class TrackManagementGUI {
             return;
         }
         TrackPoint firstStartPoint = startPoints.get(0);
-        org.bukkit.Location teleportLocation = firstStartPoint.getLocation().clone().add(0, 1, 0);
+        org.bukkit.Location teleportLocation = firstStartPoint.getLocation().clone().add(0, 2, 0);
+        // Vérifier que la position est sûre
+        while (teleportLocation.getBlock().getType().isSolid()) {
+            teleportLocation.add(0, 1, 0);
+        }
         player.teleport(teleportLocation);
         MessageUtils.sendSuccess(player, "✅ Téléporté au slot 1 de départ de la piste '" + trackName + "' !");
     }

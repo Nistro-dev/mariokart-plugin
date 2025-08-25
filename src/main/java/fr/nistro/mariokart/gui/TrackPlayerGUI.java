@@ -47,9 +47,8 @@ public class TrackPlayerGUI {
         Inventory gui = Bukkit.createInventory(null, 36, "§6🏁 " + track.getName());
         
         gui.setItem(4, createItem(Material.PAPER, "§6" + track.getName(), 
-            "§7Créateur: §f" + track.getCreatorName(),
-            "§7Monde: §f" + track.getWorldName(),
-            "§7Créée le: §f" + new SimpleDateFormat("dd/MM/yyyy HH:mm").format(track.getCreatedAt())));
+            "§7Tours: §f" + track.getLaps() + " tours",
+            "§7Temps: " + (track.getTimeLimit() == 0 ? "§fIllimité" : "§f" + track.getTimeLimit() + " min")));
         
         gui.setItem(10, createItem(Material.GREEN_STAINED_GLASS, "§a🏁 Départs", 
             "§7Nombre de slots: §f" + track.getStartPointCount(),
@@ -61,8 +60,7 @@ public class TrackPlayerGUI {
         gui.setItem(14, createItem(Material.YELLOW_STAINED_GLASS, "§e🏁 Checkpoints", 
             "§7Nombre: §f" + track.getCheckpointCount()));
         
-        gui.setItem(16, createItem(Material.EMERALD, "§a✅ Statut", 
-            "§7Piste: " + (track.isValid() ? "§a✓ Valide" : "§c✗ Invalide")));
+
         
         gui.setItem(19, createItem(Material.CLOCK, "§e⏱️ Tours", 
             "§7Nombre de tours: §f" + track.getLaps(),
@@ -82,18 +80,12 @@ public class TrackPlayerGUI {
     }
     private ItemStack createTrackItem(Track track) {
         List<String> lore = new ArrayList<>();
-        lore.add("§7Créateur: §f" + track.getCreatorName());
-        lore.add("§7Monde: §f" + track.getWorldName());
         lore.add("§7Tours: §e" + track.getLaps() + " tours");
         lore.add("§7Temps: " + (track.getTimeLimit() == 0 ? "§fIllimité" : "§f" + track.getTimeLimit() + " min"));
         lore.add("§7Joueurs max: §a" + track.getStartPointCount());
         lore.add("§7Checkpoints: §e" + track.getCheckpointCount());
         lore.add("§7Bonus: " + (track.isBonusEnabled() ? "§a✓" : "§c✗"));
-        lore.add("§7Statut: " + (track.isValid() ? "§a✓ Valide" : "§c✗ Invalide"));
-        lore.add("§7Créée le: §f" + new SimpleDateFormat("dd/MM/yyyy").format(track.getCreatedAt()));
         lore.add("");
-        lore.add("§eClic gauche: §7Voir les détails");
-        lore.add("§eClic droit: §7Se téléporter");
         
         Material material;
         if (track.isValid()) {
@@ -120,7 +112,6 @@ public class TrackPlayerGUI {
     }
     private void addNavigationButtons(Inventory gui) {
         gui.setItem(49, createItem(Material.BARRIER, "§c❌ Fermer", "§7Fermer cette fenêtre"));
-        gui.setItem(49, createItem(Material.EMERALD, "§a🔄 Rafraîchir", "§7Actualiser la liste"));
     }
     public void handleClick(Player player, int slot, ItemStack clickedItem) {
         if (clickedItem == null || !clickedItem.hasItemMeta() || !clickedItem.getItemMeta().hasDisplayName()) {
@@ -131,17 +122,13 @@ public class TrackPlayerGUI {
             player.closeInventory();
             return;
         }
-        if (displayName.equals("§a🔄 Rafraîchir")) {
-            openTrackList(player);
-            return;
-        }
+
         if (displayName.equals("§e⬅️ Retour")) {
             openTrackList(player);
             return;
         }
         if (displayName.equals("§b🚀 Se Téléporter")) {
-            player.closeInventory();
-            MessageUtils.sendInfo(player, "§7Téléportation en cours...");
+            // La téléportation est gérée par le listener qui a accès au titre de l'inventaire
             return;
         }
         if (displayName.startsWith("§6🏁 ") && !displayName.equals("§e⬅️ Retour")) {
@@ -164,7 +151,11 @@ public class TrackPlayerGUI {
             return;
         }
         TrackPoint firstStartPoint = startPoints.get(0);
-        org.bukkit.Location teleportLocation = firstStartPoint.getLocation().clone().add(0, 1, 0);
+        org.bukkit.Location teleportLocation = firstStartPoint.getLocation().clone().add(0, 2, 0);
+        // Vérifier que la position est sûre
+        while (teleportLocation.getBlock().getType().isSolid()) {
+            teleportLocation.add(0, 1, 0);
+        }
         player.teleport(teleportLocation);
         MessageUtils.sendSuccess(player, "✅ Téléporté au slot 1 de départ de la piste '" + trackName + "' !");
     }
