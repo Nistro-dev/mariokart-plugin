@@ -22,8 +22,6 @@ public class TrackTabCompleter implements TabCompleter {
         List<String> completions = new ArrayList<>();
         if (args.length == 1) {
             List<String> subCommands = new ArrayList<>();
-            subCommands.add("list");
-            subCommands.add("info");
             subCommands.add("gui");
             if (sender.hasPermission("mariokart.admin")) {
                 subCommands.add("admin");
@@ -48,12 +46,6 @@ public class TrackTabCompleter implements TabCompleter {
                 String input = args[1].toLowerCase();
                 completions = adminCommands.stream()
                     .filter(sub -> sub.toLowerCase().startsWith(input))
-                    .collect(Collectors.toList());
-            } else if (firstArg.equals("info")) {
-                List<String> trackNames = getTrackNames();
-                String input = args[1].toLowerCase();
-                completions = trackNames.stream()
-                    .filter(name -> name.toLowerCase().startsWith(input))
                     .collect(Collectors.toList());
             }
         } else if (args.length == 3) {

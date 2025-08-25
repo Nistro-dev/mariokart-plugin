@@ -22,8 +22,8 @@ public class GUIListener implements Listener {
         Player player = (Player) event.getWhoClicked();
         String inventoryTitle = event.getView().getTitle();
         if (inventoryTitle.equals("§8Gestion des Pistes") || 
-            inventoryTitle.equals("§8Pistes Disponibles") ||
-            inventoryTitle.startsWith("§8Infos:") || 
+            inventoryTitle.equals("§6🏁 Mario Kart - Pistes") ||
+            inventoryTitle.startsWith("§6🏁 ") || 
             inventoryTitle.startsWith("§8Édition:") ||
             inventoryTitle.startsWith("§8Tours:") ||
             inventoryTitle.startsWith("§8Temps Limite:")) {
@@ -35,9 +35,9 @@ public class GUIListener implements Listener {
             String displayName = clickedItem.getItemMeta().getDisplayName();
             if (inventoryTitle.equals("§8Gestion des Pistes")) {
                 handleTrackListClick(player, clickedItem, event.isRightClick());
-            } else if (inventoryTitle.equals("§8Pistes Disponibles")) {
+            } else if (inventoryTitle.equals("§6🏁 Mario Kart - Pistes")) {
                 handlePlayerTrackListClick(player, clickedItem, event.isRightClick());
-            } else if (inventoryTitle.startsWith("§8Infos:")) {
+            } else if (inventoryTitle.startsWith("§6🏁 ")) {
                 handleTrackInfoClick(player, clickedItem);
             } else if (inventoryTitle.startsWith("§8Édition:")) {
                 handleTrackEditClick(player, clickedItem);
@@ -65,17 +65,17 @@ public class GUIListener implements Listener {
     }
     private void handlePlayerTrackListClick(Player player, ItemStack clickedItem, boolean isRightClick) {
         String displayName = clickedItem.getItemMeta().getDisplayName();
-        if (displayName.equals("§cFermer")) {
+                if (displayName.equals("§c❌ Fermer")) {
             player.closeInventory();
             return;
         }
-        if (displayName.equals("§aRafraîchir")) {
+        if (displayName.equals("§a🔄 Rafraîchir")) {
             fr.nistro.mariokart.gui.TrackPlayerGUI playerGUI = new fr.nistro.mariokart.gui.TrackPlayerGUI(plugin);
             playerGUI.openTrackList(player);
             return;
         }
-        if (displayName.startsWith("§e")) {
-            String trackName = displayName.substring(2); 
+        if (displayName.startsWith("§6🏁 ")) {
+            String trackName = displayName.substring(4);
             if (isRightClick) {
                 fr.nistro.mariokart.gui.TrackPlayerGUI playerGUI = new fr.nistro.mariokart.gui.TrackPlayerGUI(plugin);
                 playerGUI.handleTeleport(player, trackName);
@@ -91,22 +91,22 @@ public class GUIListener implements Listener {
             player.closeInventory();
             return;
         }
-        if (displayName.equals("§eRetour")) {
+                if (displayName.equals("§e⬅️ Retour")) {
             trackManagementGUI.openTrackList(player);
             return;
         }
-        if (displayName.equals("§bSe Téléporter")) {
+        if (displayName.equals("§b🚀 Se Téléporter")) {
             String inventoryTitle = player.getOpenInventory().getTitle();
-            if (inventoryTitle.startsWith("§8Infos: ")) {
-                String trackName = inventoryTitle.substring(9).trim(); 
+            if (inventoryTitle.startsWith("§6🏁 ")) {
+                String trackName = inventoryTitle.substring(4).trim();
                 trackManagementGUI.handleTeleport(player, trackName);
             }
             return;
         }
         if (displayName.equals("§6Modifier les Paramètres")) {
             String inventoryTitle = player.getOpenInventory().getTitle();
-            if (inventoryTitle.startsWith("§8Infos: ")) {
-                String trackName = inventoryTitle.substring(9).trim(); 
+            if (inventoryTitle.startsWith("§6🏁 ")) {
+                String trackName = inventoryTitle.substring(4).trim();
                 Track track = trackManagementGUI.findTrackByName(trackName);
                 if (track != null) {
                     trackManagementGUI.openTrackEditGUI(player, track);

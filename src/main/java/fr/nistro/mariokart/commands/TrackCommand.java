@@ -1,4 +1,5 @@
 package fr.nistro.mariokart.commands;
+
 import fr.nistro.mariokart.MarioKartPlugin;
 import fr.nistro.mariokart.managers.TrackManager;
 import fr.nistro.mariokart.models.Track;
@@ -8,12 +9,14 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+
 public class TrackCommand implements CommandExecutor {
     private final MarioKartPlugin plugin;
     private final TrackManager trackManager;
@@ -29,7 +32,7 @@ public class TrackCommand implements CommandExecutor {
         }
         Player player = (Player) sender;
         if (args.length == 0) {
-            sendHelp(player);
+            handleGUI(player);
             return true;
         }
         String subCommand = args[0].toLowerCase();
@@ -40,12 +43,6 @@ public class TrackCommand implements CommandExecutor {
                     return true;
                 }
                 handleAdmin(player, args);
-                break;
-            case "list":
-                handleList(player);
-                break;
-            case "info":
-                handleInfo(player, args);
                 break;
             case "gui":
                 handleGUI(player);
@@ -129,41 +126,7 @@ public class TrackCommand implements CommandExecutor {
         Track track = trackManager.getEditingTrack(player);
         showTrackStatus(player, track);
     }
-    private void handleList(Player player) {
-        List<Track> tracks = loadTracksFromDatabase();
-        if (tracks.isEmpty()) {
-            MessageUtils.sendInfo(player, "📋 Aucune piste créée pour le moment.");
-            return;
-        }
-        MessageUtils.sendInfo(player, "📋 Pistes disponibles :");
-        tracks.forEach(track -> {
-            String status = track.isPublic() ? "§aPublic" : "§cPrivé";
-            MessageUtils.sendInfo(player, String.format("§7- §e%s §7(%s) §7- %d slots départ, %d arrivées, %d checkpoints §7- Créé par %s", 
-                track.getName(), status, track.getStartPointCount(), track.getFinishPointCount(), track.getCheckpointCount(), track.getCreatorName()));
-        });
-    }
-    private void handleInfo(Player player, String[] args) {
-        if (args.length < 2) {
-            MessageUtils.sendError(player, "❌ Usage : /track info <nom>");
-            return;
-        }
-        String trackName = args[1];
-        Track track = findTrackByName(trackName);
-        if (track == null) {
-            MessageUtils.sendError(player, "❌ Piste '" + trackName + "' non trouvée !");
-            return;
-        }
-        MessageUtils.sendInfo(player, "🏁 Informations sur la piste :");
-        MessageUtils.sendInfo(player, "§7Nom : §e" + track.getName());
-        MessageUtils.sendInfo(player, "§7Créateur : §e" + track.getCreatorName());
-        MessageUtils.sendInfo(player, "§7Monde : §e" + track.getWorldName());
-        MessageUtils.sendInfo(player, "§7Slots de départ : §e" + track.getStartPointCount());
-        MessageUtils.sendInfo(player, "§7Points d'arrivée : §e" + track.getFinishPointCount());
-        MessageUtils.sendInfo(player, "§7Checkpoints : §e" + track.getCheckpointCount());
-        MessageUtils.sendInfo(player, "§7Tours : §e" + track.getLaps());
-        MessageUtils.sendInfo(player, "§7Statut : §e" + (track.isPublic() ? "Public" : "Privé"));
-        MessageUtils.sendInfo(player, "§7Créée le : §e" + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(new java.util.Date(track.getCreatedAt())));
-    }
+
     private void handleDelete(Player player, String[] args) {
         if (args.length < 3) {
             MessageUtils.sendError(player, "❌ Usage : /track admin delete <nom>");
@@ -343,8 +306,7 @@ public class TrackCommand implements CommandExecutor {
     }
     private void sendHelp(Player player) {
         MessageUtils.sendInfo(player, "🏁 Commandes de pistes :");
-        MessageUtils.sendInfo(player, "§7/track list §e- Lister toutes les pistes");
-        MessageUtils.sendInfo(player, "§7/track info <nom> §e- Voir les infos d'une piste");
+        MessageUtils.sendInfo(player, "§7/track §e- Ouvrir l'interface des pistes");
         MessageUtils.sendInfo(player, "§7/track gui §e- Interface de consultation des pistes");
         if (player.hasPermission("mariokart.admin")) {
             MessageUtils.sendInfo(player, "§7/track admin §e- Commandes d'administration");

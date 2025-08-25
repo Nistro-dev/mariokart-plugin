@@ -1,6 +1,8 @@
 plugins {
     id 'java'
     id 'com.github.johnrengelman.shadow' version '8.1.1'
+    id 'checkstyle'
+    id 'com.diffplug.spotless' version '6.25.0'
 }
 
 group = 'fr.nistro'
@@ -60,6 +62,20 @@ task buildAndDeploy(dependsOn: deployPlugin) {
     doLast {
         println "Compilation et déploiement terminés !"
         println "Plugin Mario Kart prêt à être utilisé sur le serveur."
+    }
+}
+
+checkstyle {
+    toolVersion = '10.12.5'
+    configFile = file('checkstyle.xml')
+}
+
+spotless {
+    java {
+        googleJavaFormat()
+        removeUnusedImports()
+        trimTrailingWhitespace()
+        endWithNewline()
     }
 }
 

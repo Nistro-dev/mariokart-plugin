@@ -19,7 +19,7 @@ import java.util.List;
 public class TrackPlayerGUI {
     private final MarioKartPlugin plugin;
     private static final int GUI_SIZE = 54;
-    private static final String GUI_TITLE = "§8Pistes Disponibles";
+    private static final String GUI_TITLE = "§6🏁 Mario Kart - Pistes";
     public TrackPlayerGUI(MarioKartPlugin plugin) {
         this.plugin = plugin;
     }
@@ -27,8 +27,9 @@ public class TrackPlayerGUI {
         Inventory gui = Bukkit.createInventory(null, GUI_SIZE, GUI_TITLE);
         List<Track> tracks = loadPublicTracksFromDatabase();
         if (tracks.isEmpty()) {
-            ItemStack noTracksItem = createItem(Material.BARRIER, "§cAucune piste", 
-                "§7Aucune piste publique n'est disponible pour le moment.");
+            ItemStack noTracksItem = createItem(Material.BARRIER, "§cAucune piste disponible", 
+                "§7Aucune piste publique n'est disponible pour le moment.",
+                "§7Revenez plus tard !");
             gui.setItem(22, noTracksItem);
         } else {
             int slot = 0;
@@ -43,40 +44,65 @@ public class TrackPlayerGUI {
         player.openInventory(gui);
     }
     public void openTrackInfo(Player player, Track track) {
-        Inventory gui = Bukkit.createInventory(null, 27, "§8Infos: " + track.getName());
-        gui.setItem(4, createItem(Material.PAPER, "§e" + track.getName(), 
+        Inventory gui = Bukkit.createInventory(null, 36, "§6🏁 " + track.getName());
+        
+        gui.setItem(4, createItem(Material.PAPER, "§6" + track.getName(), 
             "§7Créateur: §f" + track.getCreatorName(),
             "§7Monde: §f" + track.getWorldName(),
-            "§7Tours: §f" + track.getLaps(),
             "§7Créée le: §f" + new SimpleDateFormat("dd/MM/yyyy HH:mm").format(track.getCreatedAt())));
-        gui.setItem(10, createItem(Material.GREEN_STAINED_GLASS, "§aSlots de Départ", 
-            "§7Nombre: §f" + track.getStartPointCount()));
-        gui.setItem(12, createItem(Material.RED_STAINED_GLASS, "§cPoints d'Arrivée", 
-            "§7Nombre: §f" + track.getFinishPointCount()));
-        gui.setItem(14, createItem(Material.YELLOW_STAINED_GLASS, "§eCheckpoints", 
+        
+        gui.setItem(10, createItem(Material.GREEN_STAINED_GLASS, "§a🏁 Départs", 
+            "§7Nombre de slots: §f" + track.getStartPointCount(),
+            "§7Joueurs max: §f" + track.getStartPointCount()));
+        
+        gui.setItem(12, createItem(Material.RED_STAINED_GLASS, "§c🏁 Arrivée", 
+            "§7Points d'arrivée: §f" + track.getFinishPointCount()));
+        
+        gui.setItem(14, createItem(Material.YELLOW_STAINED_GLASS, "§e🏁 Checkpoints", 
             "§7Nombre: §f" + track.getCheckpointCount()));
-        gui.setItem(16, createItem(Material.EMERALD, "§aStatut", 
-            "§7Valide: " + (track.isValid() ? "§a✓" : "§c✗")));
-        gui.setItem(20, createItem(Material.COMPASS, "§bSe Téléporter", 
-            "§7Clic pour aller au slot 1 de départ"));
-        gui.setItem(24, createItem(Material.ARROW, "§eRetour", 
+        
+        gui.setItem(16, createItem(Material.EMERALD, "§a✅ Statut", 
+            "§7Piste: " + (track.isValid() ? "§a✓ Valide" : "§c✗ Invalide")));
+        
+        gui.setItem(19, createItem(Material.CLOCK, "§e⏱️ Tours", 
+            "§7Nombre de tours: §f" + track.getLaps(),
+            "§7Temps limite: " + (track.getTimeLimit() == 0 ? "§fIllimité" : "§f" + track.getTimeLimit() + " min")));
+        
+        gui.setItem(21, createItem(Material.GOLD_INGOT, "§6💎 Bonus", 
+            "§7Bonus activés: " + (track.isBonusEnabled() ? "§a✓ Oui" : "§c✗ Non")));
+        
+        gui.setItem(23, createItem(Material.COMPASS, "§b🚀 Se Téléporter", 
+            "§7Clic pour aller au slot 1 de départ",
+            "§7Prêt à courir ?"));
+        
+        gui.setItem(25, createItem(Material.ARROW, "§e⬅️ Retour", 
             "§7Retour à la liste des pistes"));
+        
         player.openInventory(gui);
     }
     private ItemStack createTrackItem(Track track) {
         List<String> lore = new ArrayList<>();
         lore.add("§7Créateur: §f" + track.getCreatorName());
         lore.add("§7Monde: §f" + track.getWorldName());
-        lore.add("§7Slots départ: §a" + track.getStartPointCount());
-        lore.add("§7Points arrivée: §c" + track.getFinishPointCount());
+        lore.add("§7Tours: §e" + track.getLaps() + " tours");
+        lore.add("§7Temps: " + (track.getTimeLimit() == 0 ? "§fIllimité" : "§f" + track.getTimeLimit() + " min"));
+        lore.add("§7Joueurs max: §a" + track.getStartPointCount());
         lore.add("§7Checkpoints: §e" + track.getCheckpointCount());
+        lore.add("§7Bonus: " + (track.isBonusEnabled() ? "§a✓" : "§c✗"));
         lore.add("§7Statut: " + (track.isValid() ? "§a✓ Valide" : "§c✗ Invalide"));
         lore.add("§7Créée le: §f" + new SimpleDateFormat("dd/MM/yyyy").format(track.getCreatedAt()));
         lore.add("");
         lore.add("§eClic gauche: §7Voir les détails");
         lore.add("§eClic droit: §7Se téléporter");
-        Material material = track.isValid() ? Material.GREEN_CONCRETE : Material.RED_CONCRETE;
-        return createItem(material, "§e" + track.getName(), lore.toArray(new String[0]));
+        
+        Material material;
+        if (track.isValid()) {
+            material = Material.GREEN_CONCRETE;
+        } else {
+            material = Material.RED_CONCRETE;
+        }
+        
+        return createItem(material, "§6🏁 " + track.getName(), lore.toArray(new String[0]));
     }
     private ItemStack createItem(Material material, String name, String... lore) {
         ItemStack item = new ItemStack(material);
@@ -93,33 +119,33 @@ public class TrackPlayerGUI {
         return item;
     }
     private void addNavigationButtons(Inventory gui) {
-        gui.setItem(49, createItem(Material.BARRIER, "§cFermer", "§7Fermer cette fenêtre"));
-        gui.setItem(49, createItem(Material.EMERALD, "§aRafraîchir", "§7Actualiser la liste"));
+        gui.setItem(49, createItem(Material.BARRIER, "§c❌ Fermer", "§7Fermer cette fenêtre"));
+        gui.setItem(49, createItem(Material.EMERALD, "§a🔄 Rafraîchir", "§7Actualiser la liste"));
     }
     public void handleClick(Player player, int slot, ItemStack clickedItem) {
         if (clickedItem == null || !clickedItem.hasItemMeta() || !clickedItem.getItemMeta().hasDisplayName()) {
             return;
         }
         String displayName = clickedItem.getItemMeta().getDisplayName();
-        if (displayName.equals("§cFermer")) {
+        if (displayName.equals("§c❌ Fermer")) {
             player.closeInventory();
             return;
         }
-        if (displayName.equals("§aRafraîchir")) {
+        if (displayName.equals("§a🔄 Rafraîchir")) {
             openTrackList(player);
             return;
         }
-        if (displayName.equals("§eRetour")) {
+        if (displayName.equals("§e⬅️ Retour")) {
             openTrackList(player);
             return;
         }
-        if (displayName.equals("§bSe Téléporter")) {
+        if (displayName.equals("§b🚀 Se Téléporter")) {
             player.closeInventory();
             MessageUtils.sendInfo(player, "§7Téléportation en cours...");
             return;
         }
-        if (displayName.startsWith("§e") && !displayName.equals("§eRetour")) {
-            String trackName = displayName.substring(2);
+        if (displayName.startsWith("§6🏁 ") && !displayName.equals("§e⬅️ Retour")) {
+            String trackName = displayName.substring(4);
             Track track = findTrackByName(trackName);
             if (track != null) {
                 openTrackInfo(player, track);
