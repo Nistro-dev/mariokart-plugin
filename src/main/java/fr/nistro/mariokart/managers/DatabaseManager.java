@@ -13,7 +13,7 @@ public class DatabaseManager {
     }
     public void initializeDatabase() {
         HikariConfig config = new HikariConfig();
-        config.setJdbcUrl("jdbc:mysql:
+        config.setJdbcUrl("jdbc:mysql://localhost:3306/mc_mariokart");
         config.setUsername("mc_mariokart");
         config.setPassword("F9sNCl79T1KzriYV");
         config.setMaximumPoolSize(10);
